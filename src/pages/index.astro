@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import JigsawPuzzle from '../components/JigsawPuzzle.svelte';
+import { getProjects } from '../lib/projects';
+// Your signature phrase: three lines, the last one is shown in orange. Edit freely.
+const projects = await getProjects();
+const headline = ['Messy ideas.', 'Neat', 'results.'];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1><span>{headline[0]}</span><span>{headline[1]}</span><span class="accent">{headline[2]}</span></h1>
+        <p class="lead">Hi, I'm <b style="color:var(--ink)">Miftahush Syaadah.</b> A developer and UI/UX designer turning messy ideas into clean, usable products.</p>
+        <div class="actions">
+          <a class="btn" href="#work">Explore my work <Arrow dir="down" /></a>
+          <a class="link" href="/contact/">Say hello</a>
+        </div>
+      </div>
+      <JigsawPuzzle client:load />
+    </div>
+    <div class="wrap"><div class="strip">
+      <span>Curious first. Tidy always.</span>
+      <a href="#work" aria-label="Scroll to work"><Arrow dir="down" size={16} /></a>
+    </div></div>
+  </section>
+  <div class="wrap"><div class="cats">
+    <a href="/projects/">Projects <Arrow /></a>
+    <a href="/coursework/">Coursework <Arrow /></a>
+    <a href="https://github.com/Loxy49" target="_blank" rel="noopener noreferrer">GitHub <Arrow /></a>
+  </div></div>
+  <section id="work" class="wrap">
+    <div class="sect-head">
+      <h2>Things I've built.</h2>
+      <p>A selection of web apps and platforms, from accounting to research discovery.</p>
+    </div>
+    <div class="grid">{projects.slice(0, 3).map((entry) => <ProjectCard entry={entry} />)}</div>
+  </section>
+</Base>

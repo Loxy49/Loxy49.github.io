@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects } from '../lib/projects';
+const projects = await getProjects();
+const cats = [...new Set(projects.map((p) => p.data.category))];
+---
+<Base title="Projects">
+  <div class="wrap page">
+    <div class="sect-head">
+      <div><h1>Projects</h1><p class="lead">Finished work.</p></div>
+      <span class="meta" id="pcount">{projects.length} {projects.length === 1 ? 'project' : 'projects'}</span>
+    </div>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" class="fchip on" data-cat="all" aria-pressed="true">All work</button>
+      {cats.map((c) => <button type="button" class="fchip" data-cat={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <div class="grid pgrid">
+      {projects.map((entry) => <div data-cat={entry.data.category}><ProjectCard entry={entry} /></div>)}
+    </div>
+  </div>
+</Base>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.fchip');
+  const items = document.querySelectorAll<HTMLElement>('.pgrid > [data-cat]');
+  const count = document.getElementById('pcount');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const cat = chip.dataset.cat;
+    chips.forEach((c) => { const on = c === chip; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+    let n = 0;
+    items.forEach((el) => { const show = cat === 'all' || el.dataset.cat === cat; el.hidden = !show; if (show) n++; });
+    if (count) count.textContent = `${n} ${n === 1 ? 'project' : 'projects'}`;
+  }));
+</script>

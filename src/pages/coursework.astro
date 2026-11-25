@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+const items = (await getCollection('coursework')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+<Base title="Coursework">
+  <div class="wrap page">
+    <h1>Coursework &amp; notes</h1><p class="lead">Course assignments and study notes.</p>
+    <div class="grid">{items.map(({ data: t }) => (
+      <a class="card" href={t.link} target={t.link.startsWith('http') ? '_blank' : undefined} rel={t.link.startsWith('http') ? 'noopener noreferrer' : undefined} style="text-decoration:none;display:block">
+        <div class="meta">{t.course} · {t.date}</div>
+        <h3 class="ptitle"><span>{t.title}</span><Arrow size={16} /></h3>
+        {t.summary && <p class="pdesc">{t.summary}</p>}
+        <div>{t.tags.map((g) => <span class="tag">{g}</span>)}</div>
+      </a>
+    ))}</div>
+  </div>
+</Base>

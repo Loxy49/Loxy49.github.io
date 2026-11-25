@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Arrow from './Arrow.astro';
+const { entry } = Astro.props as { entry: CollectionEntry<'projects'> };
+const p = entry.data;
+---
+<a class="pcard" href={`/projects/${entry.id}/`}>
+  <div class="cover" style={`--tint:${p.tint ?? '#F0F0F4'}`}>
+    {p.cover && p.coverBare
+      ? <img class="cover-full" src={p.cover} alt="" loading="lazy" />
+      : p.cover
+      ? <div class="peek"><div class="peek-bar"><i></i><i></i><i></i></div><img src={p.cover} alt="" loading="lazy" /></div>
+      : <span class="cover-name">{p.title}</span>}
+  </div>
+  <div class="pmeta"><span>{p.category}</span><span>{p.year}</span></div>
+  <h3 class="ptitle"><span>{p.title}</span><Arrow size={16} /></h3>
+  <p class="pdesc">{p.summary}</p>
+  <div>{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+</a>
