@@ -11,6 +11,9 @@ The block between the `---` lines holds the data (title, tags, images, links). B
 case study in plain Markdown (`## The idea`, lists, links, images...).
 Copy an existing file such as `nada.md` as a starting point. Put images in `public/images/projects/`.
 
+## Edit your profile
+Name, email, GitHub, LinkedIn, resume link, experience, and education live in `src/data/profile.ts`.
+
 ## Add coursework
 Create a file in `src/content/coursework/`, same idea (see `uas-ppb.md`).
 

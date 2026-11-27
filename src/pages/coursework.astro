@@ -7,13 +7,28 @@ const items = (await getCollection('coursework')).sort((a, b) => b.data.date.loc
 <Base title="Coursework">
   <div class="wrap page">
     <h1>Coursework &amp; notes</h1><p class="lead">Course assignments and study notes.</p>
-    <div class="grid">{items.map(({ data: t }) => (
-      <a class="card" href={t.link} target={t.link.startsWith('http') ? '_blank' : undefined} rel={t.link.startsWith('http') ? 'noopener noreferrer' : undefined} style="text-decoration:none;display:block">
-        <div class="meta">{t.course} · {t.date}</div>
-        <h3 class="ptitle"><span>{t.title}</span><Arrow size={16} /></h3>
-        {t.summary && <p class="pdesc">{t.summary}</p>}
-        <div>{t.tags.map((g) => <span class="tag">{g}</span>)}</div>
-      </a>
-    ))}</div>
+    <div class="grid pgrid" style="margin-top:32px">{items.map((entry) => {
+      const t = entry.data;
+      const href = t.detail ? `/coursework/${entry.id}/` : t.link;
+      const ext = !t.detail && !!t.link && t.link.startsWith('http');
+      const Tag = href ? 'a' : 'div';
+      const shot = t.shots[0];
+      const course = t.course.replace(/\s*\(.*\)/, '');
+      return (
+        <Tag class="pcard" href={href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
+          <div class="cover" style={`--tint:${t.tint ?? '#F0F0F4'}`}>
+            {shot
+              ? shot.bare
+                ? <img class="cover-full" src={shot.src} alt="" loading="lazy" />
+                : <div class="peek"><div class="peek-bar"><i></i><i></i><i></i></div><img src={shot.src} alt="" loading="lazy" /></div>
+              : <span class="cover-name">{t.title}</span>}
+          </div>
+          <div class="pmeta"><span>{course}</span><span>{t.date}</span></div>
+          <h3 class="ptitle"><span>{t.title}</span>{href && <Arrow size={16} />}</h3>
+          {t.summary && <p class="pdesc">{t.summary}</p>}
+          <div class="ptags">{t.tags.map((g) => <span class="tag">{g}</span>)}</div>
+        </Tag>
+      );
+    })}</div>
   </div>
 </Base>

@@ -15,5 +15,5 @@ const p = entry.data;
   <div class="pmeta"><span>{p.category}</span><span>{p.year}</span></div>
   <h3 class="ptitle"><span>{p.title}</span><Arrow size={16} /></h3>
   <p class="pdesc">{p.summary}</p>
-  <div>{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+  <div class="ptags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
 </a>

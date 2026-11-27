@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import ShotSlider from '../../components/ShotSlider.svelte';
+export async function getStaticPaths() {
+  const all = (await getCollection('coursework')).filter((e) => e.data.detail);
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const t = entry.data;
+const { Content } = await render(entry);
+---
+<Base title={t.title}>
+  <div class="wrap page case">
+    <a class="back" href="/coursework/">← Back to coursework</a>
+    <div class="case-head">
+      <h1>{t.title}</h1>
+      {t.link && <a class="btn" href={t.link} target="_blank" rel="noopener noreferrer">View on GitHub <Arrow /></a>}
+    </div>
+    {t.tagline && <p class="lead">{t.tagline}</p>}
+    <p class="meta">{t.course} · {t.date}</p>
+
+    {t.shots.length > 0 && <ShotSlider client:load shots={t.shots} tint={t.tint} />}
+
+    <div class="case-body">
+      <aside>
+        {t.role && <><h2 class="h-sm">My part</h2><p class="meta" style="margin:0 0 20px">{t.role}</p></>}
+        {t.stack.length > 0 && <><h2 class="h-sm">Made with</h2><ul class="chips">{t.stack.map((s) => <li>{s}</li>)}</ul></>}
+        {t.link && <a class="link" href={t.link} target="_blank" rel="noopener noreferrer">Explore the source on GitHub</a>}
+      </aside>
+      <div class="prose"><Content /></div>
+    </div>
+  </div>
+</Base>

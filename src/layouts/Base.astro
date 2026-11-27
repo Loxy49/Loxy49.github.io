@@ -1,11 +1,13 @@
 ---
 import '../styles/global.css';
 import Arrow from '../components/Arrow.astro';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
 interface Props { title?: string }
 const { title } = Astro.props;
 const norm = (p: string) => p.replace(/\/$/, '') || '/';
 const here = norm(Astro.url.pathname);
-const nav = [['/', 'Home'], ['/projects/', 'Projects'], ['/coursework/', 'Coursework'], ['/tools/', 'Tools'], ['/about/', 'About']];
+const nav = [['/', 'Home'], ['/projects/', 'Projects'], ['/coursework/', 'Coursework'], ['/tools/', 'Tools'], ['/#about', 'About']];
 ---
 <!doctype html>
 <html lang="en">
@@ -17,15 +19,25 @@ const nav = [['/', 'Home'], ['/projects/', 'Projects'], ['/coursework/', 'Course
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;700;800&display=swap" />
   <title>{title ? `${title} · Loxy` : 'Loxy'}</title>
 </head>
-<body>
+<body id="top">
   <header class="top"><div class="wrap">
     <a href="/" aria-label="Loxy, home"><img src="/loxy-logo.svg" alt="Loxy" /></a>
     <nav aria-label="Main menu">
       {nav.map(([href, label]) => <a href={href} aria-current={norm(href) === here ? 'page' : undefined}>{label}</a>)}
-      <a class="btn" href="/contact/">Let's talk <Arrow /></a>
+      <a class="btn" href="/#contact">Let's talk <Arrow /></a>
     </nav>
   </div></header>
   <main><slot /></main>
-  <footer><div class="wrap"><span>© {new Date().getFullYear()} Loxy</span><a href="https://github.com/Loxy49">github.com/Loxy49</a></div></footer>
+  <footer class="foot"><div class="wrap">
+    <div class="foot-top">
+      <a href="/" aria-label="Loxy, home"><img src="/loxy-logo.svg" alt="Loxy" /></a>
+      <span class="foot-tag">Stay curious. Keep it tidy.</span>
+      <div class="foot-soc">
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="github" size={20} /></a>
+        {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Icon name="linkedin" size={20} /></a>}
+      </div>
+    </div>
+    <div class="foot-bot"><span>© {new Date().getFullYear()} {profile.name}</span><span>Designed and built by Loxy.</span><a href="#top">Back to top ↑</a></div>
+  </div></footer>
 </body>
 </html>

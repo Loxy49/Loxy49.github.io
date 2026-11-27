@@ -36,9 +36,15 @@ const coursework = defineCollection({
     title: z.string(),
     course: z.string(),
     date: z.string(),
-    link: z.string(),
+    link: z.string().optional(), // repo or demo link; leave out if there is none
     summary: z.string().optional(),
-    tags: z.array(z.string()).default([])
+    tags: z.array(z.string()).default([]),
+    detail: z.boolean().default(false), // true = card opens its own page built from the Markdown below
+    tagline: z.string().optional(),
+    tint: z.string().optional(),
+    role: z.string().optional(), // shown as "My part"
+    shots: z.array(shot).default([]),
+    stack: z.array(z.string()).default([])
   })
 });
 

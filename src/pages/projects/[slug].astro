@@ -5,6 +5,7 @@ import Arrow from '../../components/Arrow.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ShotSlider from '../../components/ShotSlider.svelte';
 import { getProjects } from '../../lib/projects';
+import { profile } from '../../data/profile';
 export async function getStaticPaths() {
   const all = await getProjects();
   return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all.length > 1 ? all[(i + 1) % all.length] : null } }));
@@ -29,7 +30,7 @@ const { Content } = await render(entry);
       <aside>
         {p.role && <><h2 class="h-sm">My role</h2><p class="meta" style="margin:0 0 20px">{p.role}</p></>}
         {p.stack.length > 0 && <><h2 class="h-sm">Made with</h2><ul class="chips">{p.stack.map((t) => <li>{t}</li>)}</ul></>}
-        <a class="link" href={`mailto:[YOUR-EMAIL]?subject=${encodeURIComponent(`Let's talk about ${p.title}`)}`}>Talk about this project</a>
+        <a class="link" href={`mailto:${profile.email}?subject=${encodeURIComponent(`Let's talk about ${p.title}`)}`}>Talk about this project</a>
       </aside>
       <div class="prose">
         <Content />

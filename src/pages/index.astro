@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import WorkGrid from '../components/WorkGrid.astro';
 import JigsawPuzzle from '../components/JigsawPuzzle.svelte';
-import { getProjects } from '../lib/projects';
+import { profile } from '../data/profile';
 // Your signature phrase: three lines, the last one is shown in orange. Edit freely.
-const projects = await getProjects();
 const headline = ['Messy ideas.', 'Neat', 'results.'];
 ---
 <Base>
@@ -13,10 +13,10 @@ const headline = ['Messy ideas.', 'Neat', 'results.'];
     <div class="wrap hero-grid">
       <div>
         <h1><span>{headline[0]}</span><span>{headline[1]}</span><span class="accent">{headline[2]}</span></h1>
-        <p class="lead">Hi, I'm <b style="color:var(--ink)">Miftahush Syaadah.</b> A developer and UI/UX designer turning messy ideas into clean, usable products.</p>
+        <p class="lead">Hi, I'm <b style="color:var(--ink)">{profile.name}.</b> A developer and UI/UX designer turning messy ideas into clean, usable products.</p>
         <div class="actions">
           <a class="btn" href="#work">Explore my work <Arrow dir="down" /></a>
-          <a class="link" href="/contact/">Say hello</a>
+          <a class="link" href="#contact">Say hello</a>
         </div>
       </div>
       <JigsawPuzzle client:load />
@@ -29,13 +29,105 @@ const headline = ['Messy ideas.', 'Neat', 'results.'];
   <div class="wrap"><div class="cats">
     <a href="/projects/">Projects <Arrow /></a>
     <a href="/coursework/">Coursework <Arrow /></a>
-    <a href="https://github.com/Loxy49" target="_blank" rel="noopener noreferrer">GitHub <Arrow /></a>
+    <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub <Arrow /></a>
   </div></div>
+
   <section id="work" class="wrap">
     <div class="sect-head">
       <h2>Things I've built.</h2>
       <p>A selection of web apps and platforms, from accounting to research discovery.</p>
     </div>
-    <div class="grid">{projects.slice(0, 3).map((entry) => <ProjectCard entry={entry} />)}</div>
+    <WorkGrid />
+    <div class="more-row">
+      <span>Always something new on the desk.</span>
+      <a class="link" href={profile.github} target="_blank" rel="noopener noreferrer">More on GitHub <Arrow /></a>
+    </div>
+  </section>
+
+  <div class="sec-gray">
+    <section id="about" class="sec" style="border-top:0">
+      <div class="wrap split">
+        <h2 class="big"><span>A developer.</span><span>A designer.</span><span class="accent">Always learning.</span></h2>
+        <div class="about-right">
+          <h3>I like turning rough, half-formed ideas into things people can actually use.</h3>
+          <p>I'm {profile.name}, a developer and UI/UX designer. I design interfaces and build the features behind them, from a receipt archive for accounting teams to a research discovery platform.</p>
+          <p>I'm studying D3 Informatics Engineering at Politeknik Negeri Banjarmasin, where I've been learning to build with PHP and Laravel, Flutter, and JavaScript. Outside class, I'm learning on the job at Open Journal Theme, helping build JATS Editor.</p>
+          <p>What I enjoy most is the stretch between a rough sketch and a working screen: getting the interface right, then making it work.</p>
+          <div class="actions">
+            <a class="link" href="#contact">Let's connect</a>
+            {profile.resume && <a class="link" href={profile.resume}>View my resume</a>}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="sec">
+      <div class="wrap split">
+        <div>
+          <h2 class="big">Where I've been learning.</h2>
+          <p class="lead">Teams and places that shaped my work.</p>
+          {profile.resume && <p><a class="link" href={profile.resume}>Get the full resume</a></p>}
+        </div>
+        <div>
+          {profile.experience.map((e) => (
+            <article class="xp-item">
+              <div class="xp-top"><span class="meta">{e.period}</span>{e.current && <span class="badge">Now</span>}</div>
+              <h3>{e.role}</h3>
+              <p class="org">{e.org}</p>
+              <p class="xp-desc">{e.desc}</p>
+              <p class="xp-tags">{e.tags.map((t) => <span>{t}</span>)}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="education" class="sec">
+      <div class="wrap split">
+        <h2 class="big" style="font-size:1.4rem">Where I study.</h2>
+        <div class="edu-grid">
+          {profile.education.map((e) => (
+            <div class="edu">
+              <span class="meta">{e.period}</span>
+              <h3>{e.school}</h3>
+              <p>{e.program}</p>
+              {e.gpa && <p class="gpa">GPA {e.gpa}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="contact" class="contact">
+    <div class="wrap split">
+      <div>
+        <h2>Got a messy idea? Let's make it neat.</h2>
+        <p>A project, a team, or just a chat.</p>
+        <p>I'd love to hear what you're working on.</p>
+        <div class="actions">
+          <a class="btn light" href={`mailto:${profile.email}`}>Say hi <Arrow /></a>
+          <button type="button" class="copy" data-copy={profile.email}><span>Copy email</span></button>
+        </div>
+      </div>
+      <div>
+        <a class="contact-email" href={`mailto:${profile.email}`}><span>{profile.email}</span><Arrow size={18} /></a>
+        <div class="contact-links">
+          <a href={profile.github} target="_blank" rel="noopener noreferrer"><Icon name="github" /> GitHub <Arrow size={12} /></a>
+          {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" /> LinkedIn <Arrow size={12} /></a>}
+        </div>
+        <p>Open to new ideas and collaborations.</p>
+      </div>
+    </div>
   </section>
 </Base>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy]');
+  btn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy || '');
+      const label = btn.querySelector('span');
+      if (label) { label.textContent = 'Copied!'; setTimeout(() => (label.textContent = 'Copy email'), 1600); }
+    } catch { /* clipboard unavailable */ }
+  });
+</script>

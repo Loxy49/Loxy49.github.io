@@ -1,0 +1,66 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { getProjects } from '../lib/projects';
+const projects = await getProjects();
+const cats = [...new Set(projects.map((p) => p.data.category))];
+---
+<div data-work>
+  <div class="filters-row">
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" class="fchip on" data-cat="all" aria-pressed="true">All work</button>
+      {cats.map((c) => <button type="button" class="fchip" data-cat={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <span class="meta" data-count></span>
+  </div>
+  <div class="grid pgrid">
+    {projects.map((entry) => <div data-item data-cat={entry.data.category}><ProjectCard entry={entry} /></div>)}
+  </div>
+  <div class="pager-row">
+    <span class="meta" data-status></span>
+    <div class="pager" data-pager></div>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  if (root) {
+    const SIZE = 6;
+    const chips = root.querySelectorAll<HTMLButtonElement>('.fchip');
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const pager = root.querySelector<HTMLElement>('[data-pager]')!;
+    let cat = 'all', page = 1;
+    const word = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`;
+    const mk = (label: string, on: boolean, disabled: boolean, go: () => void, aria?: string) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pbtn' + (on ? ' on' : ''); b.textContent = label; b.disabled = disabled;
+      if (aria) b.setAttribute('aria-label', aria);
+      if (on) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', go);
+      return b;
+    };
+    function render() {
+      const match = items.filter((el) => cat === 'all' || el.dataset.cat === cat);
+      const pages = Math.max(1, Math.ceil(match.length / SIZE));
+      page = Math.min(page, pages);
+      items.forEach((el) => (el.hidden = true));
+      match.slice((page - 1) * SIZE, page * SIZE).forEach((el) => (el.hidden = false));
+      count.textContent = word(match.length);
+      const from = match.length ? (page - 1) * SIZE + 1 : 0, to = Math.min(page * SIZE, match.length);
+      status.textContent = match.length ? `${from}–${to} of ${word(match.length)}` : 'No projects yet';
+      pager.replaceChildren();
+      pager.hidden = pages <= 1;
+      if (pages > 1) {
+        pager.append(mk('← Previous', false, page === 1, () => { page--; render(); }));
+        for (let i = 1; i <= pages; i++) pager.append(mk(String(i), i === page, false, () => { page = i; render(); }, `Page ${i}`));
+        pager.append(mk('Next →', false, page === pages, () => { page++; render(); }));
+      }
+    }
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      cat = chip.dataset.cat || 'all'; page = 1;
+      chips.forEach((c) => { const on = c === chip; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+      render();
+    }));
+    render();
+  }
+</script>
